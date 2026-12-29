@@ -26,9 +26,13 @@
 
 ## Versioning
 
-Each workflow and action has its own version tags. Workflow component prefixes match their filenames. Actions use their directory paths with `/` replaced by `-`. New tags are only created when the related workflow or action is changed
+Each workflow and action has its own version tags. Workflow component prefixes match their filenames. Actions use their directory paths with `/` replaced by `-`.
 
 Tags use `<component>/vYY.M.N` format: a two-digit year, an unpadded month, and a release number starting at `0` each month. For example, `upload-pack/v26.10.0` is the first October 2026 release of `upload-pack`.
+
+Add a [changelog fragment](.changelog-fragments/README.md) to each PR with changes to release.
+GitHub Actions collects pending fragments on `main` into a release PR.
+Merge that PR to publish the component tags.
 
 ## Examples
 
