@@ -1,32 +1,31 @@
-# Matches https://github.com/4mbl/actions/blob/main/.github/workflows/internal-release-tags.yml
 name: (Internal) Release tags
 
 on:
-  workflow_run:
-    workflows:
-      - Build Actions and Sync Build Directory
-    types:
-      - completed
+  push:
     branches:
       - main
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: release-tags
-  cancel-in-progress: false
+  schedule:
+    - cron: '17 0 1 * *'
 
 jobs:
-  release:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+  build:
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-actions.yml
 
-      - name: Tag changed components
-        shell: bash
-        run: bash .github/scripts/release-tags.sh
+  release:
+    needs: build
+    if: "!cancelled() && (needs.build.result == 'success' || github.event_name == 'schedule')"
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: 4mbl/actions/.github/workflows/release-tags.yml@75489a65f3ceb7ef91ca187da2cc17bfbcde8899
+    with:
+      components: |
+        {
+          "build-actions": "changelogs/build-actions.md",
+          "bundle-addon": "bundle-addon/CHANGELOG.md",
+          "pr-comment": "pr-comment/CHANGELOG.md",
+          "upload-pack": "upload-pack/CHANGELOG.md"
+        }
